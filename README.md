@@ -131,7 +131,7 @@ temperature_in_all_units = sensor.get_temperatures([
     Unit.KELVIN])
 ```
 
-The need kernel modules will be automatically loaded in the constructor of the `W1ThermSensor` class. <br>
+The `W1ThermSensor` constructor automatically loads the required kernel modules if needed. <br>
 If something went wrong an exception is raised.
 
 *The first found sensor will be taken*
@@ -195,9 +195,19 @@ sensor.set_resolution(9, persist=True)
 
 ### Disable kernel module auto loading
 
-Upon import of the `w1thermsensor` package the `w1-therm` and `w1-gpio` kernel modules get loaded automatically.
-This requires the python process to run as root. Sometimes that's not what you want, thus you can disable the auto loading
-and load the kernel module yourself prior to talk to your sensors with `w1thermsensor`.
+Sensor discovery and construction automatically try to load `w1-therm` and `w1-gpio` if needed.
+Importing the package leaves the drivers alone, so you can catch a loading failure in your application.
+
+```python
+from w1thermsensor import KernelModuleLoadError, W1ThermSensor
+
+try:
+    sensors = W1ThermSensor.get_available_sensors()
+except KernelModuleLoadError as error:
+    print(error)
+```
+
+If you relied on importing the package to load the drivers, call `w1thermsensor.load_kernel_modules()` explicitly.
 
 You can disable the auto loading feature by setting the `W1THERMSENSOR_NO_KERNEL_MODULE` environment variable to `1`:
 
@@ -209,7 +219,7 @@ export W1THERMSENSOR_NO_KERNEL_MODULE=1
 W1THERMSENSOR_NO_KERNEL_MODULE=1 python my_awesome_thermsensor_script.py
 ```
 
-Every other values assigned to `W1THERMSENSOR_NO_KERNEL_MODULE` will case `w1thermsensor` to load the kernel modules.
+Any other value of `W1THERMSENSOR_NO_KERNEL_MODULE` leaves automatic loading enabled.
 
 *Note: the examples above also apply for the CLI tool usage. See below.*
 

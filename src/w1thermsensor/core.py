@@ -8,6 +8,7 @@ A Python package and CLI tool to work with w1 temperature sensors.
 :license: MIT, see LICENSE for more details.
 """
 
+import os
 import subprocess
 import time
 from functools import lru_cache
@@ -25,6 +26,15 @@ from w1thermsensor.errors import (
 )
 from w1thermsensor.sensors import Sensor
 from w1thermsensor.units import Unit
+
+
+def _ensure_kernel_modules() -> None:
+    """Load the drivers on sensor access so importers can catch KernelModuleLoadError."""
+    if os.environ.get("W1THERMSENSOR_NO_KERNEL_MODULE") != "1":
+        # The kernel module uses the sensor class for the sysfs path and retry settings.
+        from w1thermsensor.kernel import load_kernel_modules
+
+        load_kernel_modules()
 
 
 class W1ThermSensor:
@@ -106,6 +116,7 @@ class W1ThermSensor:
         def is_sensor(dir_name):
             return any(dir_name.startswith(hex(x.value)[2:]) for x in types)
 
+        _ensure_kernel_modules()
         return [
             cls(Sensor.from_id_string(s.name[:2]), s.name[3:])
             for s in cls.BASE_DIRECTORY.iterdir()
@@ -146,6 +157,8 @@ class W1ThermSensor:
         elif not sensor_type and sensor_id:
             self._init_with_first_sensor_by_id(sensor_id)
         else:
+            # An explicit type and ID bypass get_available_sensors().
+            _ensure_kernel_modules()
             self._init_with_type_and_id(sensor_type, sensor_id)  # type: ignore
 
         # store path to sensor
