@@ -1,0 +1,1 @@
+Load kernel modules on sensor discovery or construction so applications can import and catch ``KernelModuleLoadError`` before accessing hardware.

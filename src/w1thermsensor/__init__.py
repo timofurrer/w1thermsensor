@@ -16,8 +16,6 @@ __author_email__ = "tuxtimo@gmail.com"
 __url__ = "http://github.com/timofurrer/w1thermsensor"
 __download_url__ = "http://github.com/timofurrer/w1thermsensor"
 
-import os
-
 from w1thermsensor.async_core import AsyncW1ThermSensor  # noqa
 from w1thermsensor.core import W1ThermSensor  # noqa
 from w1thermsensor.errors import (  # noqa
@@ -28,11 +26,6 @@ from w1thermsensor.errors import (  # noqa
     UnsupportedUnitError,
     W1ThermSensorError,
 )
-from w1thermsensor.kernel import load_kernel_modules
+from w1thermsensor.kernel import load_kernel_modules  # noqa
 from w1thermsensor.sensors import Sensor  # noqa
 from w1thermsensor.units import Unit  # noqa
-
-# Load kernel modules automatically upon import.
-# Set the environment variable W1THERMSENSOR_NO_KERNEL_MODULE=1
-if os.environ.get("W1THERMSENSOR_NO_KERNEL_MODULE", "0") != "1":  # pragma: no cover
-    load_kernel_modules()
